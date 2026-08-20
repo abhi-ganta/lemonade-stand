@@ -27,6 +27,23 @@ npm test        # run the Vitest test suite
 npm run lint    # run ESLint
 ```
 
+### Test layout
+
+Tests live under `tests/`, organized by what they exercise rather than
+mirroring the source tree:
+
+- `tests/unit/` — pure logic (`lib/logic/*`, `lib/config.ts`,
+  `lib/store.ts`, `lib/dayOrchestration.ts`). No mocking needed; these
+  are plain functions in, values out.
+- `tests/api/` — API route handlers (`app/api/**/route.ts`), one file
+  per route. `lib/store.ts` is mocked (`vi.mock`) so each test controls
+  the exact `GameState` it hands the route, in isolation from the real
+  singleton — see `tests/api/helpers.ts` for the shared state fixture.
+- `tests/integration/` — end-to-end "journey" tests that call the real
+  routes against the real in-memory store, exercising the full game
+  loop across multiple requests. Only `Math.random` is mocked here, for
+  determinism.
+
 ## Known Limitations
 
 These are deliberate trade-offs made to hit a short build timeline,

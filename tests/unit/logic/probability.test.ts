@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { purchaseProbability, hasEnoughForOneCup, rollCustomerOutcome } from './probability';
-import { Resources } from '../types';
+import { purchaseProbability, hasEnoughForOneCup, rollCustomerOutcome } from '@/lib/logic/probability';
+import { Resources } from '@/lib/types';
 
 const recipe: Resources = { ice: 1, cups: 1, lemons: 1, sugar: 1 };
 

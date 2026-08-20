@@ -1,7 +1,22 @@
-import { describe, it, expect } from 'vitest';
-import { POST } from './route';
-import { resetGame, setState, getState } from '@/lib/store';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { POST } from '@/app/api/day/buy/route';
+import type { GameState } from '@/lib/types';
 import { DEFAULT_CONFIG } from '@/lib/config';
+import { buildGameState } from '../helpers';
+
+const mockState = vi.hoisted(() => ({ current: null as GameState | null }));
+
+vi.mock('@/lib/store', async () => {
+  const actual = await vi.importActual<typeof import('@/lib/store')>('@/lib/store');
+  return {
+    ...actual,
+    getState: () => mockState.current as GameState,
+    setState: (next: GameState) => {
+      mockState.current = next;
+      return next;
+    },
+  };
+});
 
 function req(body: unknown) {
   return new Request('http://localhost/api/day/buy', {
@@ -10,9 +25,12 @@ function req(body: unknown) {
   });
 }
 
+beforeEach(() => {
+  mockState.current = buildGameState();
+});
+
 describe('POST /api/day/buy', () => {
   it('adds purchased resources and deducts cost from capital', async () => {
-    resetGame();
     const response = await POST(req({ ice: 10, lemons: 2 }));
     const body = await response.json();
 
@@ -25,31 +43,27 @@ describe('POST /api/day/buy', () => {
   });
 
   it('rejects a purchase costing more than current capital', async () => {
-    resetGame();
     const response = await POST(req({ lemons: 100000 }));
     const body = await response.json();
 
     expect(response.status).toBe(400);
     expect(body.error).toMatch(/insufficient capital/);
-    expect(getState().capital).toBe(DEFAULT_CONFIG.startingCapital); // unchanged
+    expect(mockState.current!.capital).toBe(DEFAULT_CONFIG.startingCapital); // unchanged
   });
 
   it('rejects a negative quantity', async () => {
-    resetGame();
     const response = await POST(req({ ice: -5 }));
     expect(response.status).toBe(400);
   });
 
   it('rejects buying while not in the buying phase', async () => {
-    resetGame();
-    setState({ ...getState(), phase: 'simulating' });
+    mockState.current = { ...mockState.current!, phase: 'simulating' };
     const response = await POST(req({ ice: 1 }));
     expect(response.status).toBe(409);
   });
 
   it('rejects buying once the game is no longer active', async () => {
-    resetGame();
-    setState({ ...getState(), status: 'bankrupt' });
+    mockState.current = { ...mockState.current!, status: 'bankrupt' };
     const response = await POST(req({ ice: 1 }));
     expect(response.status).toBe(409);
   });

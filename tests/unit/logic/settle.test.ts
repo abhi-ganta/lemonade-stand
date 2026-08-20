@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { settleDay, SettleInput } from './settle';
+import { settleDay, SettleInput } from '@/lib/logic/settle';
 
 const baseInput: SettleInput = {
   dayNumber: 3,

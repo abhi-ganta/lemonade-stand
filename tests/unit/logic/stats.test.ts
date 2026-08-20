@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { deriveStats } from './stats';
-import { DayRecord } from '../types';
+import { deriveStats } from '@/lib/logic/stats';
+import { DayRecord } from '@/lib/types';
 
 const day1: DayRecord = {
   dayNumber: 1, startingCapital: 20, endingCapital: 30,

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { calculateCost, canAfford, applyPurchase } from './buying';
-import { Resources } from '../types';
+import { calculateCost, canAfford, applyPurchase } from '@/lib/logic/buying';
+import { Resources } from '@/lib/types';
 
 const unitCost: Resources = { ice: 0.05, cups: 0.10, lemons: 0.25, sugar: 0.10 };
 const resources: Resources = { ice: 5, cups: 5, lemons: 5, sugar: 5 };

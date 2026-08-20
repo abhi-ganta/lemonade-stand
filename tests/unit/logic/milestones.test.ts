@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { checkMilestones } from './milestones';
-import { MilestoneDef } from '../types';
+import { checkMilestones } from '@/lib/logic/milestones';
+import { MilestoneDef } from '@/lib/types';
 
 const milestones: MilestoneDef[] = [
   { star: 1, capitalThreshold: 50, unlockName: 'A', unlockDescription: 'a' },

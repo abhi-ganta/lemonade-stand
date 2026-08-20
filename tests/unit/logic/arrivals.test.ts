@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { generateArrivalTimes } from './arrivals';
+import { generateArrivalTimes } from '@/lib/logic/arrivals';
 
 const dayWindow = { startLabel: '8:00 AM', endLabel: '4:00 PM' };
 

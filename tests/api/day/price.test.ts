@@ -1,6 +1,21 @@
-import { describe, it, expect } from 'vitest';
-import { POST } from './route';
-import { resetGame, setState, getState } from '@/lib/store';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { POST } from '@/app/api/day/price/route';
+import type { GameState } from '@/lib/types';
+import { buildGameState } from '../helpers';
+
+const mockState = vi.hoisted(() => ({ current: null as GameState | null }));
+
+vi.mock('@/lib/store', async () => {
+  const actual = await vi.importActual<typeof import('@/lib/store')>('@/lib/store');
+  return {
+    ...actual,
+    getState: () => mockState.current as GameState,
+    setState: (next: GameState) => {
+      mockState.current = next;
+      return next;
+    },
+  };
+});
 
 function req(body: unknown) {
   return new Request('http://localhost/api/day/price', {
@@ -9,9 +24,12 @@ function req(body: unknown) {
   });
 }
 
+beforeEach(() => {
+  mockState.current = buildGameState();
+});
+
 describe('POST /api/day/price', () => {
   it('sets currentPrice while in the buying phase', async () => {
-    resetGame();
     const response = await POST(req({ price: 2.75 }));
     const body = await response.json();
     expect(response.status).toBe(200);
@@ -19,8 +37,7 @@ describe('POST /api/day/price', () => {
   });
 
   it('sets currentPrice while in the simulating phase (live slider)', async () => {
-    resetGame();
-    setState({ ...getState(), phase: 'simulating' });
+    mockState.current = { ...mockState.current!, phase: 'simulating' };
     const response = await POST(req({ price: 3.5 }));
     const body = await response.json();
     expect(response.status).toBe(200);
@@ -28,28 +45,24 @@ describe('POST /api/day/price', () => {
   });
 
   it('rejects a negative price', async () => {
-    resetGame();
     const response = await POST(req({ price: -1 }));
     expect(response.status).toBe(400);
-    expect(getState().currentPrice).toBe(0);
+    expect(mockState.current!.currentPrice).toBe(0);
   });
 
   it('rejects a non-numeric price', async () => {
-    resetGame();
     const response = await POST(req({ price: 'free' }));
     expect(response.status).toBe(400);
   });
 
   it('rejects setting price once the day is settled', async () => {
-    resetGame();
-    setState({ ...getState(), phase: 'settled' });
+    mockState.current = { ...mockState.current!, phase: 'settled' };
     const response = await POST(req({ price: 2 }));
     expect(response.status).toBe(409);
   });
 
   it('rejects setting price once the game is no longer active', async () => {
-    resetGame();
-    setState({ ...getState(), status: 'won' });
+    mockState.current = { ...mockState.current!, status: 'won' };
     const response = await POST(req({ price: 2 }));
     expect(response.status).toBe(409);
   });

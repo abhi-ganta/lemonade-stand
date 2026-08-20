@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { settleCurrentDay } from './dayOrchestration';
-import { resetGame, getState } from './store';
-import { DEFAULT_CONFIG } from './config';
+import { settleCurrentDay } from '@/lib/dayOrchestration';
+import { resetGame, getState } from '@/lib/store';
+import { DEFAULT_CONFIG } from '@/lib/config';
 
 describe('settleCurrentDay', () => {
   it('melts ice, appends a DayRecord, resets per-day tallies, and advances to the next day', () => {

@@ -1,11 +1,33 @@
-import { describe, it, expect } from 'vitest';
-import { POST } from './route';
-import { resetGame } from '@/lib/store';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { POST } from '@/app/api/game/start/route';
+import type { GameState } from '@/lib/types';
 import { DEFAULT_CONFIG } from '@/lib/config';
+import { buildGameState } from '../helpers';
+
+const mockState = vi.hoisted(() => ({ current: null as GameState | null }));
+
+vi.mock('@/lib/store', async () => {
+  const actual = await vi.importActual<typeof import('@/lib/store')>('@/lib/store');
+  return {
+    ...actual,
+    getState: () => mockState.current as GameState,
+    setState: (next: GameState) => {
+      mockState.current = next;
+      return next;
+    },
+    resetGame: () => {
+      mockState.current = buildGameState();
+      return mockState.current;
+    },
+  };
+});
+
+beforeEach(() => {
+  mockState.current = buildGameState();
+});
 
 describe('POST /api/game/start', () => {
   it('returns a fresh GameState at day 1 with starting capital and resources', async () => {
-    resetGame(); // simulate a prior game existing
     const response = await POST();
     const body = await response.json();
 
@@ -19,8 +41,7 @@ describe('POST /api/game/start', () => {
   });
 
   it('resets an in-progress or finished game back to day 1', async () => {
-    const { setState, getState } = await import('@/lib/store');
-    setState({ ...getState(), day: 7, status: 'bankrupt', capital: -5 });
+    mockState.current = { ...buildGameState(), day: 7, status: 'bankrupt', capital: -5 };
 
     const response = await POST();
     const body = await response.json();

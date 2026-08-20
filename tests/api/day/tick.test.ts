@@ -1,16 +1,29 @@
-import { describe, it, expect, vi, afterEach } from 'vitest';
-import { POST } from './route';
-import { resetGame, setState, getState } from '@/lib/store';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { POST } from '@/app/api/day/tick/route';
+import type { GameState } from '@/lib/types';
 import { DEFAULT_CONFIG } from '@/lib/config';
+import { buildGameState } from '../helpers';
+
+const mockState = vi.hoisted(() => ({ current: null as GameState | null }));
+
+vi.mock('@/lib/store', async () => {
+  const actual = await vi.importActual<typeof import('@/lib/store')>('@/lib/store');
+  return {
+    ...actual,
+    getState: () => mockState.current as GameState,
+    setState: (next: GameState) => {
+      mockState.current = next;
+      return next;
+    },
+  };
+});
 
 afterEach(() => {
   vi.restoreAllMocks();
 });
 
-function inSimulatingPhase(overrides: Partial<ReturnType<typeof getState>> = {}) {
-  resetGame();
-  setState({
-    ...getState(),
+function inSimulatingPhase(overrides: Partial<GameState> = {}) {
+  mockState.current = buildGameState({
     phase: 'simulating',
     resources: { ice: 5, cups: 5, lemons: 5, sugar: 5 },
     currentPrice: 2,
@@ -20,6 +33,10 @@ function inSimulatingPhase(overrides: Partial<ReturnType<typeof getState>> = {})
     ...overrides,
   });
 }
+
+beforeEach(() => {
+  mockState.current = buildGameState();
+});
 
 describe('POST /api/day/tick', () => {
   it('records a purchase and increments tallies when the roll is a sale', async () => {
@@ -75,9 +92,7 @@ describe('POST /api/day/tick', () => {
   });
 
   it('surfaces newly unlocked milestones when a sale crosses a threshold', async () => {
-    resetGame();
-    setState({
-      ...getState(),
+    mockState.current = buildGameState({
       phase: 'simulating',
       capital: DEFAULT_CONFIG.milestones[0].capitalThreshold - 1,
       currentPrice: 2,
@@ -96,7 +111,6 @@ describe('POST /api/day/tick', () => {
   });
 
   it('rejects ticking while not in the simulating phase', async () => {
-    resetGame();
     const response = await POST();
     expect(response.status).toBe(409);
   });

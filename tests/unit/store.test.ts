@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { getState, resetGame, setState, assertPhase, assertActive, GamePhaseError, GameStatusError } from './store';
-import { DEFAULT_CONFIG } from './config';
+import { getState, resetGame, setState, assertPhase, assertActive, GamePhaseError, GameStatusError } from '@/lib/store';
+import { DEFAULT_CONFIG } from '@/lib/config';
 
 describe('store', () => {
   beforeEach(() => {

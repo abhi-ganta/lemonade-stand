@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { isBankrupt, isWon, determineStatus } from './gameEnd';
-import { Resources } from '../types';
+import { isBankrupt, isWon, determineStatus } from '@/lib/logic/gameEnd';
+import { Resources } from '@/lib/types';
 
 const recipe: Resources = { ice: 1, cups: 1, lemons: 1, sugar: 1 };
 

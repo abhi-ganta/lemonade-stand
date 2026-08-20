@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { DEFAULT_CONFIG } from './config';
+import { DEFAULT_CONFIG } from '@/lib/config';
 
 describe('DEFAULT_CONFIG', () => {
   it('has exactly 5 milestones in ascending star and threshold order', () => {
