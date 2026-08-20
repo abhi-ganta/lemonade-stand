@@ -106,7 +106,7 @@ cosmetic-only philosophy already covers this). `GameState.player` is
 interface MilestoneDef {
   star: 1 | 2 | 3 | 4 | 5;
   capitalThreshold: number;
-  unlockName: string;         // "Juicer Upgrade", "New Cart", ...
+  unlockName: string;         // "New Juicer", "New Stand", ...
   unlockDescription: string;
 }
 
@@ -304,6 +304,21 @@ whether `capital` has crossed a not-yet-earned threshold in order;
 crossing sets `starsEarned` and includes the newly unlocked
 `MilestoneDef` in that response for the frontend to toast. Reaching
 star 5 sets `status = 'won'`.
+
+Current thresholds (tuned for a fast demo playthrough — reachable in
+roughly 10 in-game days of typical play, not a realistic earnings
+curve):
+
+| Star | Threshold | Reward |
+|---|---|---|
+| 1 | $40  | The Squeeze-O-Matic 3000 (juicer upgrade) |
+| 2 | $80  | Stand Glow-Up (new stand) |
+| 3 | $150 | Prime Real Estate (new location) |
+| 4 | $250 | Enlist a Sidekick (helper) |
+| 5 | $400 | Lemonade Mogul (win) |
+
+All five are cosmetic-only today (see Known Limitations); tying them
+to actual demand/revenue effects is a documented future extension.
 
 ## Bankruptcy / Win Detection
 

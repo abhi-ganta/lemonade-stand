@@ -16,15 +16,15 @@ export const NAME_MAX_LENGTH = 30;
 export const DEFAULT_CONFIG: GameConfig = {
   startingCapital: 20,
   startingResources: { ice: 10, cups: 10, lemons: 10, sugar: 10 },
-  resourceUnitCost: { ice: 0.05, cups: 0.10, lemons: 0.25, sugar: 0.10 },
+  resourceUnitCost: { ice: 0.05, cups: 0.10, lemons: 0.20, sugar: 0.05 },
   recipePerCup: { ice: 1, cups: 1, lemons: 1, sugar: 1 },
   customerCountRange: [10, 30],
   dayWindow: { startLabel: '8:00 AM', endLabel: '4:00 PM' },
   milestones: [
-    { star: 1, capitalThreshold: 50, unlockName: 'Juicer Upgrade', unlockDescription: 'A faster juicer speeds up your morning prep.' },
-    { star: 2, capitalThreshold: 100, unlockName: 'Fancy Sign', unlockDescription: 'A hand-painted sign catches more eyes.' },
-    { star: 3, capitalThreshold: 200, unlockName: 'Roller Cart', unlockDescription: 'Trade the folding table for a proper cart.' },
-    { star: 4, capitalThreshold: 400, unlockName: 'Corner Lot Location', unlockDescription: 'You snag the best corner in town.' },
-    { star: 5, capitalThreshold: 800, unlockName: 'Lemonade Empire', unlockDescription: 'You did it. Total lemonade domination.' },
+    { star: 1, capitalThreshold: 40, unlockName: 'The Squeeze-O-Matic 3000', unlockDescription: 'Retire your bare hands. This thing juices a lemon in one crank.' },
+    { star: 2, capitalThreshold: 80, unlockName: 'Stand Glow-Up', unlockDescription: 'Out with the wobbly card table, in with a stand that turns heads.' },
+    { star: 3, capitalThreshold: 150, unlockName: 'Prime Real Estate', unlockDescription: "You scouted the busiest corner in town, and it's yours now." },
+    { star: 4, capitalThreshold: 250, unlockName: 'Enlist a Sidekick', unlockDescription: 'Recruit a business partner to squeeze lemons while you count cash.' },
+    { star: 5, capitalThreshold: 400, unlockName: 'Lemonade Mogul', unlockDescription: "You did it. You're the name everyone in town knows." },
   ],
 };

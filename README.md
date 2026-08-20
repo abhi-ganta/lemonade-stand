@@ -88,6 +88,12 @@ that wouldn't meaningfully change playability:
 - **Bulk-purchase discounts.** Buying larger quantities of a resource
   at once currently costs the same per unit; a deeper version could
   offer a discount curve for bulk buys.
+- **Mechanical effects for milestone rewards.** Star unlocks (new
+  juicer, new stand, new location, hiring a helper) are currently
+  cosmetic only. A deeper version could tie each one into the demand
+  formula above — e.g. a denser location increasing the daily customer
+  count, a helper reducing spoilage or speeding up prep, a better
+  juicer trimming resource cost per cup.
 - **Accounts / persistence / multiplayer.** Saved history across
   sessions, per-user game state, and leaderboards are all out of
   scope for the current single-session, in-memory build (see Known
