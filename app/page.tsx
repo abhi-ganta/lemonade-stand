@@ -31,17 +31,23 @@ export default function Page() {
   const [settledRecap, setSettledRecap] = useState<DayRecord | null>(null);
   const [milestoneQueue, setMilestoneQueue] = useState<MilestoneDef[]>([]);
   const dayHistoryLengthRef = useRef(0);
+  const tickInFlightRef = useRef(false);
 
   useEffect(() => {
     fetch('/api/game/state')
       .then((res) => res.json())
-      .then((data) => setState(data.state));
+      .then((data) => {
+        dayHistoryLengthRef.current = data.state.dayHistory.length;
+        setState(data.state);
+      });
   }, []);
 
   useEffect(() => {
     if (!state || state.phase !== 'simulating') return;
 
     const interval = setInterval(async () => {
+      if (tickInFlightRef.current) return;
+      tickInFlightRef.current = true;
       try {
         const data = await postJson('/api/day/tick');
         setFeed((prev) => [...prev, data.tick]);
@@ -56,6 +62,8 @@ export default function Page() {
         setState(data.state);
       } catch (error) {
         setErrorMessage(error instanceof Error ? error.message : 'tick failed');
+      } finally {
+        tickInFlightRef.current = false;
       }
     }, TICK_INTERVAL_MS);
 
