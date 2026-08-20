@@ -7,6 +7,7 @@ import { DEFAULT_CONFIG } from '@/lib/config';
  */
 export function buildGameState(overrides: Partial<GameState> = {}): GameState {
   return {
+    player: null,
     status: 'active',
     phase: 'buying',
     day: 1,

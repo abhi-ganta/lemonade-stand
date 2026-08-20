@@ -15,8 +15,8 @@ export default function DaySimulation({ state, feed, onPriceChange }: DaySimulat
 
   return (
     <div className="day-simulation">
-      <header>
-        <h1>Day {state.day} — Open for Business</h1>
+      <header style={state.player ? { borderColor: state.player.color } : undefined}>
+        <h1>{state.player?.standName ?? 'Lemonade Stand'} — Day {state.day}</h1>
         <p>Capital: ${state.capital.toFixed(2)}</p>
       </header>
 

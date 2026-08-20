@@ -5,6 +5,12 @@ export interface Resources {
   sugar: number;
 }
 
+export interface Player {
+  name: string;
+  standName: string;
+  color: string;
+}
+
 export interface MilestoneDef {
   star: 1 | 2 | 3 | 4 | 5;
   capitalThreshold: number;
@@ -49,6 +55,7 @@ export type GameStatus = 'active' | 'won' | 'bankrupt';
 export type DayPhase = 'buying' | 'pricing' | 'simulating' | 'settled';
 
 export interface GameState {
+  player: Player | null;
   status: GameStatus;
   phase: DayPhase;
   day: number;

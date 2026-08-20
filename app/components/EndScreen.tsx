@@ -1,22 +1,28 @@
 'use client';
 
-import { DayRecord } from '@/lib/types';
+import { DayRecord, Player } from '@/lib/types';
 import { deriveStats } from '@/lib/logic/stats';
 
 export interface EndScreenProps {
   status: 'won' | 'bankrupt';
   dayHistory: DayRecord[];
   starsEarned: number;
+  player: Player | null;
   onPlayAgain: () => void | Promise<void>;
 }
 
-export default function EndScreen({ status, dayHistory, starsEarned, onPlayAgain }: EndScreenProps) {
+export default function EndScreen({ status, dayHistory, starsEarned, player, onPlayAgain }: EndScreenProps) {
   const stats = deriveStats(dayHistory, starsEarned);
 
   return (
-    <div className="end-screen">
+    <div className="end-screen" style={player ? { borderColor: player.color } : undefined}>
       <h1>{status === 'won' ? '🏆 YOU WIN!' : '💀 BANKRUPT'}</h1>
-      <p>{status === 'won' ? 'You built a lemonade empire.' : 'Better luck next time.'}</p>
+      <p>
+        {player ? `${player.name}, ` : ''}
+        {status === 'won'
+          ? `you built a lemonade empire${player ? ` at ${player.standName}` : ''}.`
+          : 'better luck next time.'}
+      </p>
 
       <dl>
         <dt>Days survived</dt>

@@ -24,6 +24,16 @@ database — see **Known Limitations** for what that trades away.
 
 ## User Stories
 
+**Character creation**
+- Before the very first game (and again each time "Play Again" is
+  chosen), create a character: enter a player name, name the lemonade
+  stand, and pick an accent color from a preset palette.
+- The name/stand name/color are purely cosmetic — they don't affect
+  odds, pricing, or milestones — and appear in the day screens' header
+  and the end-of-game screen.
+- Refreshing mid-game does not re-prompt for a character; only
+  starting a brand-new game does.
+
 **Starting & core loop**
 - Start a new game and see starting capital and starter inventory.
 - On a daily "buy" screen, purchase ice, cups, lemons, and sugar at
@@ -77,6 +87,18 @@ interface Resources {
 ```
 Same shape reused for inventory, per-unit cost, and recipe-per-cup —
 different semantics, same structure.
+
+```ts
+interface Player {
+  name: string;
+  standName: string;
+  color: string;   // one of PLAYER_COLOR_PALETTE, a preset swatch list
+}
+```
+Set once per game via character creation; purely cosmetic (display
+only — see UI Screens and Milestone / Star System for how the existing
+cosmetic-only philosophy already covers this). `GameState.player` is
+`null` until a character has been created.
 
 ### Config (static constants, not per-game state)
 
@@ -143,6 +165,7 @@ type GameStatus = 'active' | 'won' | 'bankrupt';
 type DayPhase = 'buying' | 'pricing' | 'simulating' | 'settled';
 
 interface GameState {
+  player: Player | null;            // null until character creation submits
   status: GameStatus;
   phase: DayPhase;
   day: number;
@@ -217,7 +240,13 @@ need.
 ## API Endpoints
 
 - `POST /api/game/start` — reset/create a new `GameState` from
-  `GameConfig`.
+  `GameConfig`. Optional JSON body `{ name, standName, color }`: if
+  present, validated (non-empty, ≤30 chars, color must be one of
+  `PLAYER_COLOR_PALETTE`) and set as `GameState.player` on the fresh
+  state; invalid payload → 400, game **not** reset. No body → resets
+  with `player: null` (used only for internal/test calls; the real
+  frontend always sends a body, since character creation precedes
+  every call to this endpoint, including "Play Again").
 - `GET /api/game/state` — return current `GameState`.
 - `POST /api/day/buy` — body: partial `Resources` quantities to
   purchase; validates against `capital`, deducts cost, adds to
@@ -240,7 +269,15 @@ take a session/user identifier (see Known Limitations #2).
 
 ## UI Screens
 
-1. **Day Setup (Buy + Price)** — header with day/capital/stars;
+0. **Character Creation** — shown whenever `GameState.player` is
+   `null` on load (the very first game) and again whenever "Play
+   Again" is chosen (pre-filled with the just-finished game's
+   name/stand name/color as editable defaults). Player name + stand
+   name text inputs (required, ≤30 chars), a preset color-swatch
+   picker, and a submit CTA that calls `POST /api/game/start` with the
+   entered values. A mid-game page refresh does not show this screen —
+   `GameState.player` is already non-null by then.
+1. **Day Setup (Buy + Price)** — header with stand name, day/capital/stars, accented with the player's chosen color;
    current inventory; stepper controls to buy each resource with
    running cost-today total; price slider; "Open the Stand" CTA.
 2. **Live Day Simulation** — 8am–4pm progress bar acting as a clock;
@@ -251,8 +288,9 @@ take a session/user identifier (see Known Limitations #2).
    remaining inventory) with a "Continue to Day N+1" CTA; milestone
    toast overlays here (and on screens 1–2) when a star is crossed.
 4. **End Screen (Win or Bankrupt)** — shared layout, different
-   header/copy; full `GameStats` breakdown; "Play Again" CTA (calls
-   `/api/game/start` again).
+   header/copy; full `GameStats` breakdown; "Play Again" CTA, which
+   returns to screen 0 (Character Creation, pre-filled from the
+   finished game) rather than calling `/api/game/start` directly.
 
 MVP styling is intentionally plain/functional — visual polish is an
 explicit follow-up pass after the core loop works end-to-end, not part

@@ -1,5 +1,18 @@
 import { GameConfig } from './types';
 
+export const PLAYER_COLOR_PALETTE: string[] = [
+  '#F97316', // orange
+  '#EAB308', // yellow
+  '#22C55E', // green
+  '#06B6D4', // cyan
+  '#3B82F6', // blue
+  '#A855F7', // purple
+  '#EC4899', // pink
+  '#EF4444', // red
+];
+
+export const NAME_MAX_LENGTH = 30;
+
 export const DEFAULT_CONFIG: GameConfig = {
   startingCapital: 20,
   startingResources: { ice: 10, cups: 10, lemons: 10, sugar: 10 },

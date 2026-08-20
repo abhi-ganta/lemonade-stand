@@ -40,8 +40,8 @@ export default function DaySetup({ state, config, onBuy, onSetPrice, onOpenStand
 
   return (
     <div className="day-setup">
-      <header>
-        <h1>Lemonade Stand — Day {state.day}</h1>
+      <header style={state.player ? { borderColor: state.player.color } : undefined}>
+        <h1>{state.player?.standName ?? 'Lemonade Stand'} — Day {state.day}</h1>
         <p>Capital: ${state.capital.toFixed(2)}</p>
         <p>Stars: {'⭐'.repeat(state.starsEarned)}{'☆'.repeat(5 - state.starsEarned)}</p>
       </header>
@@ -92,7 +92,11 @@ export default function DaySetup({ state, config, onBuy, onSetPrice, onOpenStand
         <span>${state.currentPrice.toFixed(2)}</span>
       </section>
 
-      <button type="button" onClick={() => onOpenStand()}>
+      <button
+        type="button"
+        onClick={() => onOpenStand()}
+        style={state.player ? { backgroundColor: state.player.color } : undefined}
+      >
         Open the Stand
       </button>
     </div>

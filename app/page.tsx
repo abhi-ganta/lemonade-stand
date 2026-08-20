@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { GameState, CustomerTickResult, DayRecord, MilestoneDef } from '@/lib/types';
 import { DEFAULT_CONFIG } from '@/lib/config';
+import CharacterCreation from '@/app/components/CharacterCreation';
 import DaySetup from '@/app/components/DaySetup';
 import DaySimulation from '@/app/components/DaySimulation';
 import DaySettled from '@/app/components/DaySettled';
@@ -30,6 +31,7 @@ export default function Page() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [settledRecap, setSettledRecap] = useState<DayRecord | null>(null);
   const [milestoneQueue, setMilestoneQueue] = useState<MilestoneDef[]>([]);
+  const [showCharacterCreation, setShowCharacterCreation] = useState(false);
   const dayHistoryLengthRef = useRef(0);
   const tickInFlightRef = useRef(false);
 
@@ -39,6 +41,7 @@ export default function Page() {
       .then((data) => {
         dayHistoryLengthRef.current = data.state.dayHistory.length;
         setState(data.state);
+        setShowCharacterCreation(data.state.player === null);
       })
       .catch((error) => {
         setErrorMessage(error instanceof Error ? error.message : 'failed to load game state');
@@ -105,18 +108,36 @@ export default function Page() {
     }
   }
 
-  async function handlePlayAgain() {
+  function handlePlayAgain() {
+    setErrorMessage(null);
+    setShowCharacterCreation(true);
+  }
+
+  async function handleCharacterSubmit(character: { name: string; standName: string; color: string }) {
     try {
-      const data = await postJson('/api/game/start');
+      const data = await postJson('/api/game/start', character);
       dayHistoryLengthRef.current = 0;
       setFeed([]);
       setSettledRecap(null);
       setMilestoneQueue([]);
       setErrorMessage(null);
       setState(data.state);
+      setShowCharacterCreation(false);
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : 'could not start a new game');
     }
+  }
+
+  if (showCharacterCreation) {
+    return (
+      <CharacterCreation
+        defaultName={state.player?.name}
+        defaultStandName={state.player?.standName}
+        defaultColor={state.player?.color}
+        onSubmit={handleCharacterSubmit}
+        errorMessage={errorMessage}
+      />
+    );
   }
 
   if (state.status === 'won' || state.status === 'bankrupt') {
@@ -125,6 +146,7 @@ export default function Page() {
         status={state.status}
         dayHistory={state.dayHistory}
         starsEarned={state.starsEarned}
+        player={state.player}
         onPlayAgain={handlePlayAgain}
       />
     );

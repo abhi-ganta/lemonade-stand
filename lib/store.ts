@@ -6,6 +6,7 @@ export class GameStatusError extends Error {}
 
 function buildInitialState(config: GameConfig): GameState {
   return {
+    player: null,
     status: 'active',
     phase: 'buying',
     day: 1,
