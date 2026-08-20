@@ -292,9 +292,11 @@ take a session/user identifier (see Known Limitations #2).
    returns to screen 0 (Character Creation, pre-filled from the
    finished game) rather than calling `/api/game/start` directly.
 
-MVP styling is intentionally plain/functional — visual polish is an
-explicit follow-up pass after the core loop works end-to-end, not part
-of this build.
+Initial MVP styling was intentionally plain/functional; a follow-up
+visual pass (Tailwind CSS + shadcn/ui, see `docs/architecture.md`)
+later restyled all screens around a citrus-stand palette and a
+conic-gradient "sundial" day-progress signature element, without
+changing any of the screens, props, or flows described above.
 
 ## Milestone / Star System
 

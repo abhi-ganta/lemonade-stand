@@ -76,7 +76,13 @@ export default function Page() {
     return () => clearInterval(interval);
   }, [state?.phase, state?.status]);
 
-  if (!state) return <p>Loading...</p>;
+  if (!state) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background font-heading text-lg text-muted-foreground">
+        Squeezing lemons…
+      </div>
+    );
+  }
 
   async function handleBuy(quantities: Partial<import('@/lib/types').Resources>) {
     try {

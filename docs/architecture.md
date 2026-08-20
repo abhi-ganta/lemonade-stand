@@ -102,6 +102,27 @@ bundling it into the browser is fine. It would **not** be safe to do
 the same with anything in `lib/store.ts` — nothing currently stops
 that by accident (see Known Gaps below).
 
+### Styling: Tailwind + shadcn/ui
+
+- **`components/ui/*.tsx`** — shadcn/ui primitives (`Button`, `Card`,
+  `Input`, `Label`, `Slider`, `Badge`), added via the shadcn CLI and
+  owned/editable like any other source file, not an opaque dependency.
+  Deliberately kept in `components/ui/` (repo root) rather than
+  `app/components/`, so "generic accessible primitive" and "this
+  game's screen" are two different folders at a glance.
+- **`app/globals.css`** — the theme: Tailwind's entrypoint plus the
+  citrus palette (`paper`/`ink`/`lemon`/`berry`/`leaf`/`rind`) mapped
+  onto shadcn's semantic CSS variables (`--primary`, `--card`, etc.),
+  so both `bg-lemon` and `bg-primary` resolve to the same design
+  decision. No dark mode — out of scope for this pass.
+- **`app/layout.tsx`** — loads the three theme fonts via
+  `next/font/google` (Bricolage Grotesque for headings, Karla for
+  body, IBM Plex Mono for every number — capital, prices, stats).
+- The player's chosen accent color (`GameState.player.color`) is
+  layered on top of this base system per-component via inline
+  `style`, not baked into the Tailwind theme — it's per-game-session
+  data, not a design token.
+
 ## Tests mirror this exact structure
 
 - `tests/unit/` — the pure layer (types/config/logic/store/

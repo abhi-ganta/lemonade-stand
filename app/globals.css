@@ -1,14 +1,6 @@
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
 html {
   height: 100%;
@@ -24,17 +16,12 @@ body {
   min-height: 100%;
   display: flex;
   flex-direction: column;
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 * {
   box-sizing: border-box;
-  padding: 0;
-  margin: 0;
 }
 
 a {
@@ -42,8 +29,72 @@ a {
   text-decoration: none;
 }
 
-@media (prefers-color-scheme: dark) {
+/*
+ * Citrus stand palette. Named tokens double as both raw Tailwind
+ * colors (bg-lemon, text-berry, ...) and the shadcn semantic roles
+ * below (--primary, --secondary, ...) so the two systems stay in sync.
+ */
+@theme inline {
+  --font-sans: var(--font-body);
+  --font-heading: var(--font-display);
+  --font-mono: var(--font-numeral);
+
+  --color-paper: #fffbf2;
+  --color-ink: #24291b;
+  --color-lemon: #f5c518;
+  --color-berry: #e1487a;
+  --color-leaf: #3f7a4e;
+  --color-rind: #c97a1a;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+}
+
+:root {
+  --background: #fffbf2; /* paper */
+  --foreground: #24291b; /* ink */
+  --card: #ffffff;
+  --card-foreground: #24291b;
+  --primary: #f5c518; /* lemon */
+  --primary-foreground: #24291b;
+  --secondary: #e1487a; /* berry */
+  --secondary-foreground: #fffbf2;
+  --muted: #f3ecd9;
+  --muted-foreground: #6b6350;
+  --destructive: #c13b3b;
+  --border: rgba(36, 41, 27, 0.14);
+  --input: rgba(36, 41, 27, 0.18);
+  --ring: #e1487a; /* berry */
+  --radius: 1rem;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
   html {
-    color-scheme: dark;
+    @apply font-sans;
   }
 }
