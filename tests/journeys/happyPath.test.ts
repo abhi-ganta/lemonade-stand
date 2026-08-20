@@ -104,10 +104,47 @@ describe('happy path journeys', () => {
     expect(state.starsEarned).toBeGreaterThan(0);
   });
 
+  it('drives capital to the 5th milestone and confirms the win state rejects further play', async () => {
+    await startGame();
+    // rng is pinned to 0, so every purchase attempt succeeds regardless of
+    // price (0 is always below the purchase-probability floor); a high price
+    // lets each day's fixed 10-customer batch cross all 5 milestones quickly
+    // within the 20-day safety cap.
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+
+    let state;
+    for (let day = 0; day < 20 && !(state && state.status === 'won'); day++) {
+      await buy(buyReq({ ice: 10, cups: 10, lemons: 10, sugar: 10 }));
+      await setPrice(priceReq(50.0));
+      await startSimulating();
+
+      // Crossing the 5th milestone flips status to 'won' mid-day (checked on
+      // every customer tick). Once that happens the store is no longer
+      // 'active', so any further tick() in this same day is correctly
+      // rejected with 409 (no body.state) — stop the inner loop right there.
+      let simulating = true;
+      while (simulating) {
+        const res = await tick();
+        if (res.status !== 200) break;
+        const body = await res.json();
+        state = body.state;
+        simulating = state.phase === 'simulating';
+      }
+    }
+
+    expect(state.status).toBe('won');
+    expect(state.starsEarned).toBe(5);
+
+    expect((await buy(buyReq({ ice: 1 }))).status).toBe(409);
+    expect((await setPrice(priceReq(2))).status).toBe(409);
+    expect((await startSimulating()).status).toBe(409);
+  });
+
   it('resets fully on Play Again after finishing a game', async () => {
     await startGame();
-    // Force a bankrupt-like reset scenario is covered in the non-happy-path suite;
-    // here we just confirm start always produces a clean day-1 state.
+    // A dedicated restart-after-game-over test (covering both 'bankrupt' and
+    // 'won' statuses) lives in tests/journeys/nonHappyPath.test.ts; here we
+    // just confirm start always produces a clean day-1 state.
     const res = await startGame();
     const body = await res.json();
     expect(body.state.day).toBe(1);

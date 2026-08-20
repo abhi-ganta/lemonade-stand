@@ -104,6 +104,18 @@ describe('non-happy path journeys', () => {
     expect((await settle()).status).toBe(409);
   });
 
+  it.each(['bankrupt', 'won'] as const)('restarts fully via startGame() after the game ends with status %s', async (finishedStatus) => {
+    await startGame();
+    setState({ ...getState(), status: finishedStatus, day: 7, starsEarned: 5, dayHistory: [{} as never] });
+
+    const res = await startGame();
+    const body = await res.json();
+    expect(body.state.day).toBe(1);
+    expect(body.state.status).toBe('active');
+    expect(body.state.dayHistory).toEqual([]);
+    expect(body.state.starsEarned).toBe(0);
+  });
+
   it('stays active at exactly 0 capital when resources can still make one more cup', async () => {
     await startGame();
     setState({
