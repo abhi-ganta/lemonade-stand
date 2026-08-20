@@ -1,69 +1,151 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+'use client';
 
-export default function Home() {
+import { useEffect, useRef, useState } from 'react';
+import { GameState, CustomerTickResult, DayRecord, MilestoneDef } from '@/lib/types';
+import { DEFAULT_CONFIG } from '@/lib/config';
+import DaySetup from '@/app/components/DaySetup';
+import DaySimulation from '@/app/components/DaySimulation';
+import DaySettled from '@/app/components/DaySettled';
+import MilestoneToast from '@/app/components/MilestoneToast';
+import EndScreen from '@/app/components/EndScreen';
+
+const TICK_INTERVAL_MS = 600;
+
+async function postJson(url: string, body?: unknown) {
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: body !== undefined ? { 'Content-Type': 'application/json' } : undefined,
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+  });
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.error ?? `request to ${url} failed`);
+  }
+  return data;
+}
+
+export default function Page() {
+  const [state, setState] = useState<GameState | null>(null);
+  const [feed, setFeed] = useState<CustomerTickResult[]>([]);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [settledRecap, setSettledRecap] = useState<DayRecord | null>(null);
+  const [milestoneQueue, setMilestoneQueue] = useState<MilestoneDef[]>([]);
+  const dayHistoryLengthRef = useRef(0);
+
+  useEffect(() => {
+    fetch('/api/game/state')
+      .then((res) => res.json())
+      .then((data) => setState(data.state));
+  }, []);
+
+  useEffect(() => {
+    if (!state || state.phase !== 'simulating') return;
+
+    const interval = setInterval(async () => {
+      try {
+        const data = await postJson('/api/day/tick');
+        setFeed((prev) => [...prev, data.tick]);
+        if (data.newlyUnlockedMilestones.length > 0) {
+          setMilestoneQueue((prev) => [...prev, ...data.newlyUnlockedMilestones]);
+        }
+        if (data.state.dayHistory.length > dayHistoryLengthRef.current) {
+          dayHistoryLengthRef.current = data.state.dayHistory.length;
+          setSettledRecap(data.state.dayHistory[data.state.dayHistory.length - 1]);
+          setFeed([]);
+        }
+        setState(data.state);
+      } catch (error) {
+        setErrorMessage(error instanceof Error ? error.message : 'tick failed');
+      }
+    }, TICK_INTERVAL_MS);
+
+    return () => clearInterval(interval);
+  }, [state?.phase]);
+
+  if (!state) return <p>Loading...</p>;
+
+  async function handleBuy(quantities: Partial<import('@/lib/types').Resources>) {
+    try {
+      const data = await postJson('/api/day/buy', quantities);
+      setState(data.state);
+      setErrorMessage(null);
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : 'purchase failed');
+    }
+  }
+
+  async function handleSetPrice(price: number) {
+    try {
+      const data = await postJson('/api/day/price', { price });
+      setState(data.state);
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : 'price update failed');
+    }
+  }
+
+  async function handleOpenStand() {
+    try {
+      const data = await postJson('/api/day/start-simulating');
+      setState(data.state);
+      setFeed([]);
+      setErrorMessage(null);
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : 'could not open the stand');
+    }
+  }
+
+  async function handlePlayAgain() {
+    const data = await postJson('/api/game/start');
+    dayHistoryLengthRef.current = 0;
+    setFeed([]);
+    setSettledRecap(null);
+    setMilestoneQueue([]);
+    setErrorMessage(null);
+    setState(data.state);
+  }
+
+  if (state.status === 'won' || state.status === 'bankrupt') {
+    return (
+      <EndScreen
+        status={state.status}
+        dayHistory={state.dayHistory}
+        starsEarned={state.starsEarned}
+        onPlayAgain={handlePlayAgain}
+      />
+    );
+  }
+
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <>
+      {milestoneQueue[0] && (
+        <MilestoneToast
+          milestone={milestoneQueue[0]}
+          onDismiss={() => setMilestoneQueue((prev) => prev.slice(1))}
         />
-        <div className={styles.intro}>
-          <h1>
-            To get started, edit the{" "}
-            <code className={styles.code}>page.tsx</code> file.
-          </h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+      )}
+
+      {settledRecap && (
+        <DaySettled
+          record={settledRecap}
+          remainingResources={state.resources}
+          onContinue={() => setSettledRecap(null)}
+        />
+      )}
+
+      {!settledRecap && state.phase === 'simulating' && (
+        <DaySimulation state={state} feed={feed} onPriceChange={handleSetPrice} />
+      )}
+
+      {!settledRecap && state.phase !== 'simulating' && (
+        <DaySetup
+          state={state}
+          config={DEFAULT_CONFIG}
+          onBuy={handleBuy}
+          onSetPrice={handleSetPrice}
+          onOpenStand={handleOpenStand}
+          errorMessage={errorMessage}
+        />
+      )}
+    </>
   );
 }
