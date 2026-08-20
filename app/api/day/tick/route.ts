@@ -69,7 +69,7 @@ export async function POST() {
     status,
   };
 
-  if (afterTick.todaysCustomerIndex >= afterTick.todaysCustomerCount) {
+  if (afterTick.todaysCustomerIndex >= afterTick.todaysCustomerCount || afterTick.status !== 'active') {
     const settled = settleCurrentDay(afterTick, false);
     setState(settled);
     return NextResponse.json({ tick, state: settled, newlyUnlockedMilestones: newlyUnlocked }, { status: 200 });

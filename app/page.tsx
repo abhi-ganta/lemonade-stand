@@ -39,11 +39,14 @@ export default function Page() {
       .then((data) => {
         dayHistoryLengthRef.current = data.state.dayHistory.length;
         setState(data.state);
+      })
+      .catch((error) => {
+        setErrorMessage(error instanceof Error ? error.message : 'failed to load game state');
       });
   }, []);
 
   useEffect(() => {
-    if (!state || state.phase !== 'simulating') return;
+    if (state?.status !== 'active' || state?.phase !== 'simulating') return;
 
     const interval = setInterval(async () => {
       if (tickInFlightRef.current) return;
@@ -68,7 +71,7 @@ export default function Page() {
     }, TICK_INTERVAL_MS);
 
     return () => clearInterval(interval);
-  }, [state?.phase]);
+  }, [state?.phase, state?.status]);
 
   if (!state) return <p>Loading...</p>;
 
@@ -103,13 +106,17 @@ export default function Page() {
   }
 
   async function handlePlayAgain() {
-    const data = await postJson('/api/game/start');
-    dayHistoryLengthRef.current = 0;
-    setFeed([]);
-    setSettledRecap(null);
-    setMilestoneQueue([]);
-    setErrorMessage(null);
-    setState(data.state);
+    try {
+      const data = await postJson('/api/game/start');
+      dayHistoryLengthRef.current = 0;
+      setFeed([]);
+      setSettledRecap(null);
+      setMilestoneQueue([]);
+      setErrorMessage(null);
+      setState(data.state);
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : 'could not start a new game');
+    }
   }
 
   if (state.status === 'won' || state.status === 'bankrupt') {

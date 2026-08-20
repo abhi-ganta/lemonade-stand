@@ -1,36 +1,77 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Lemonade Stand
 
-## Getting Started
+A single-player, browser-based lemonade stand simulation built with
+Next.js (App Router, TypeScript) as a single full-stack app: a React
+UI backed by Next.js API routes, with in-memory server state. Buy
+resources, set a price, watch customers arrive over a simulated day,
+and try to hit the top capital milestone before you run out of money.
 
-First, run the development server:
+## Running locally
+
+**Requires Node.js 22 or later.** This repo's Vitest/rolldown setup
+fails to start on Node 20 with a `node:util` `styleText` export error
+— make sure `node -v` reports v22+ (e.g. `nvm use 22`) before running
+any of the commands below.
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) to play.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Other useful commands:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm test        # run the Vitest test suite
+npm run lint    # run ESLint
+```
 
-## Learn More
+## Known Limitations
 
-To learn more about Next.js, take a look at the following resources:
+These are deliberate trade-offs made to hit a short build timeline,
+not hidden gaps:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. **In-memory state — local-only by design.** `GameState` lives in a
+   server-side module variable, which is only safe on a persistent,
+   single-process server (`next dev`, or `next start` on a plain
+   long-running host). On serverless hosting (Vercel, etc.) each API
+   route invocation can run in a different process, so game state
+   could silently reset or become inconsistent between requests.
+   Deploying this app would require swapping in a real store (file,
+   SQLite, Redis) first — there is currently no "Deploy on Vercel"
+   path.
+2. **Single global game session, no accounts.** There is one
+   `GameState` for the whole server, not one per user/session. Fine
+   for a single person playing locally; two simultaneous clients would
+   fight over the same game.
+3. **No persistence across server restarts.** Restarting the dev
+   server wipes the current game entirely — no save file, no resume.
+4. **Cosmetic-only milestones.** Star unlocks are flavor only (no
+   effect on odds, capacity, or costs).
+5. **Simple placeholder purchase-probability formula.** See below.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Possible Future Work / TODOs
 
-## Deploy on Vercel
+The following were explicitly deferred to keep the initial build
+scoped and to avoid over-investing in "demand curve physics" tuning
+that wouldn't meaningfully change playability:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Recipe ratio tweaking.** Letting the player adjust the
+  lemons/sugar/ice mix per cup, and having that mix affect a "quality"
+  score that feeds into demand, instead of a fixed recipe.
+- **A richer, quality/price-driven demand curve.** The current
+  purchase-probability formula (`lib/logic/probability.ts`) is a
+  simple linear price-elasticity placeholder: probability starts at a
+  base rate and falls off linearly as price rises above a base price,
+  clamped to a min/max. A deeper version would model elasticity more
+  realistically, factor in a quality score derived from recipe ratios,
+  and add hype/repeat-customer effects (e.g. rewarding a low, steady
+  price over time, or building a "reputation" that increases turnout).
+- **Bulk-purchase discounts.** Buying larger quantities of a resource
+  at once currently costs the same per unit; a deeper version could
+  offer a discount curve for bulk buys.
+- **Accounts / persistence / multiplayer.** Saved history across
+  sessions, per-user game state, and leaderboards are all out of
+  scope for the current single-session, in-memory build (see Known
+  Limitations above).

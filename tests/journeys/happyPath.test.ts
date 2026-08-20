@@ -64,8 +64,7 @@ describe('happy path journeys', () => {
     await startGame();
     await buy(buyReq({ ice: 10, cups: 10, lemons: 10, sugar: 10 }));
     await setPrice(priceReq(2.0));
-    const startRes = await startSimulating();
-    let state = (await startRes.json()).state;
+    await startSimulating();
 
     vi.spyOn(Math, 'random').mockReturnValue(0); // always buys
     const firstTick = await tick();
@@ -118,22 +117,25 @@ describe('happy path journeys', () => {
       await setPrice(priceReq(50.0));
       await startSimulating();
 
-      // Crossing the 5th milestone flips status to 'won' mid-day (checked on
-      // every customer tick). Once that happens the store is no longer
-      // 'active', so any further tick() in this same day is correctly
-      // rejected with 409 (no body.state) — stop the inner loop right there.
-      let simulating = true;
-      while (simulating) {
+      // Crossing the 5th milestone flips status to 'won', which can happen on
+      // any customer tick, not just the day's last one. The tick route now
+      // auto-settles the day the moment status stops being 'active', so the
+      // response is still 200 and phase flips straight to 'buying' — no more
+      // simulating ticks happen for this (now-won) game.
+      let daySimulating = true;
+      while (daySimulating) {
         const res = await tick();
-        if (res.status !== 200) break;
         const body = await res.json();
         state = body.state;
-        simulating = state.phase === 'simulating';
+        daySimulating = state.phase === 'simulating';
       }
     }
 
     expect(state.status).toBe('won');
     expect(state.starsEarned).toBe(5);
+    expect(state.phase).toBe('buying');
+    expect(state.dayHistory.length).toBeGreaterThan(0);
+    expect(state.dayHistory[state.dayHistory.length - 1].cupsSold).toBeGreaterThan(0);
 
     expect((await buy(buyReq({ ice: 1 }))).status).toBe(409);
     expect((await setPrice(priceReq(2))).status).toBe(409);

@@ -6,7 +6,7 @@ import { POST as setPrice } from '@/app/api/day/price/route';
 import { POST as startSimulating } from '@/app/api/day/start-simulating/route';
 import { POST as tick } from '@/app/api/day/tick/route';
 import { POST as settle } from '@/app/api/day/settle/route';
-import { resetGame, setState, getState } from '@/lib/store';
+import { setState, getState } from '@/lib/store';
 import { DEFAULT_CONFIG } from '@/lib/config';
 
 function buyReq(quantities: unknown) {
